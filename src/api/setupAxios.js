@@ -45,8 +45,14 @@ axios.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       const path = window.location.pathname;
+      // A dead/revoked token (e.g. after a demo reset) shows up as 401 on
+      // every data call. Clear the stale session once and go to login.
       if (path !== "/login" && path !== "/signup") {
-        console.warn("[API] 401 — log in again");
+        console.warn("[API] 401 — session expired, logging out");
+        localStorage.removeItem("wms-token");
+        localStorage.removeItem("wms-user");
+        localStorage.removeItem("user");
+        window.location.href = "/login";
       }
     }
     return Promise.reject(error);

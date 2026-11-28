@@ -30,7 +30,7 @@ const CreateUserPage = () => {
 
   const [loading, setLoading] = useState(false);
   const [dropdownData, setDropdownData] = useState({
-    roles: ["WH", "ASM", "RSM", "SOM", "ADMIN"],
+    roles: ["ADMIN", "WH"],
     groups: ["RL", "AMD", "GVI"],
     outlets: [],
     nidTypes: ["NID", "BC"],

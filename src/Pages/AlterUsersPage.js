@@ -9,7 +9,7 @@ const AlterUsersPage = () => {
   const [loading, setLoading] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [dropdownData, setDropdownData] = useState({
-    roles: ["WH", "ASM", "RSM", "SOM", "ADMIN"],
+    roles: ["ADMIN", "WH"],
     groups: ["AMD", "GVI", "RL"],
     outlets: [],
     nidTypes: ["NID", "BC"],

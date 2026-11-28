@@ -515,7 +515,7 @@ const CreateProductPage = () => {
             />
 
             <SelectField
-              label="Brand"
+              label="Brand (optional)"
               value={newProduct.brand}
               onChange={(e) =>
                 setNewProduct({ ...newProduct, brand: e.target.value })
@@ -523,7 +523,6 @@ const CreateProductPage = () => {
               options={brands}
               loading={fetchingData.brands}
               onAddNew={() => setShowBrandModal(true)}
-              required
             />
 
             <InputField
