@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import {
   PackageSearch,
   Boxes,
@@ -98,8 +98,8 @@ const SearchableSelect = ({ options, selectedValue, onChange, placeholder, disab
 export default function AdminHomePage() {
   // Filters
   const [selectedOutlet, setSelectedOutlet] = useState("all");
-  const [selectedOutletName, setSelectedOutletName] = useState("All Warehouse");
   const [outlets, setOutlets] = useState([]);
+  const selectedOutletName = outlets.find((outlet) => outlet._id === selectedOutlet)?.outlet || "All Warehouses";
   const [dateRange, setDateRange] = useState(() => {
     const end = new Date();
     const start = new Date();
@@ -121,6 +121,9 @@ export default function AdminHomePage() {
   const [error, setError] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalData, setModalData] = useState({ type: "", details: [] });
+  const reportRequest = useRef(null);
+
+  useEffect(() => () => reportRequest.current?.abort(), []);
 
   // Fetch outlets
   useEffect(() => {
@@ -199,7 +202,7 @@ export default function AdminHomePage() {
       returnQty: num(r.return),
       marketReturn: num(r.marketReturn),
       officeReturn: num(r.officeReturn),
-      closingStock: num(r.closingStock),
+      closingStock: num(r.closingStock ?? r.closing),
       primaryStocks: r.primaryStocks || [],
       secondarySales: r.secondarySales || [],
       returnReturns: r.returnReturns || [],
@@ -209,6 +212,9 @@ export default function AdminHomePage() {
   }, []);
 
   const fetchData = useCallback(async () => {
+    reportRequest.current?.abort();
+    const controller = new AbortController();
+    reportRequest.current = controller;
     setLoading(true);
     setError(null);
     try {
@@ -220,14 +226,16 @@ export default function AdminHomePage() {
 
       if (selectedOutlet === "all") {
         url = "/api/area-stock-movement";
-        params.areaType = "Zone";
-        params.areaValue = "WH";
+        params.areaType = "Warehouse";
+        params.areaValue = "ALL";
+        params.includeDetails = true;
       } else {
         url = "/api/stock-movement";
         params.outlet = selectedOutletName;
       }
 
-      const res = await axios.get(url, { params });
+      const res = await axios.get(url, { params, signal: controller.signal });
+      if (controller.signal.aborted) return;
       const json = res.data;
       if (json?.success) {
         const rows = normalizeAreaRows(json.data || []);
@@ -243,22 +251,23 @@ export default function AdminHomePage() {
         throw new Error(json?.message || "Invalid response format");
       }
     } catch (e) {
+      if (controller.signal.aborted) return;
       setError(e.message || "Failed to load data");
       setSkuRows([]);
       setSource("none");
       setCategories([]);
       setBrands([]);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
-  }, [selectedOutlet, dateRange, normalizeAreaRows]);
+  }, [selectedOutlet, selectedOutletName, dateRange, normalizeAreaRows]);
 
   // Fetch when filters change
   useEffect(() => {
     if (dateRange.from && dateRange.to) {
       fetchData();
     }
-  }, [fetchData]);
+  }, [dateRange.from, dateRange.to, fetchData]);
 
   const filteredSkuRows = useMemo(() => skuRows.filter(r => 
     (selectedCategory === "all" || r.category === selectedCategory) &&
@@ -606,15 +615,10 @@ export default function AdminHomePage() {
               <Warehouse className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <select
                 value={selectedOutlet}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  const selected = outlets.find((u) => u._id === id);
-                  setSelectedOutlet(id);
-                  setSelectedOutletName(selected ? selected.outlet : "All Warehouse");
-                }}
+                onChange={(e) => setSelectedOutlet(e.target.value)}
                 className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-9 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20"
               >
-                <option value="all">All Warehouse</option>
+                <option value="all">All Warehouses</option>
                 {outlets.map((u, index) => (
                   <option key={index} value={u._id}>
                     {u.outlet}

@@ -1,11 +1,12 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   Home,
   UserCircle,
   Package,
   LayoutDashboard,
   LogOut,
+  MessageSquareText,
 } from "lucide-react";
 import brandLogo from "../logo.png";
 
@@ -14,7 +15,7 @@ const Header = () => {
   const user = JSON.parse(localStorage.getItem("wms-user"));
 
   const navLinkClass =
-    "flex flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 py-2 text-[11px] font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:flex-row sm:gap-2 sm:px-3 sm:py-2 sm:text-sm";
+    "flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2 text-[11px] font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:flex-row sm:gap-2 sm:px-3 sm:py-2 sm:text-sm";
 
   const handleLogout = () => {
     localStorage.removeItem("wms-user");
@@ -42,11 +43,11 @@ const Header = () => {
           <div className="min-w-0 border-l border-slate-200/90 pl-2.5 sm:pl-3.5">
             <p className="text-[0.8125rem] font-semibold leading-snug tracking-tight text-slate-900 sm:text-base sm:leading-tight">
               <span className="text-slate-900">Warehouse</span>
-              <span className="mx-0.5 text-slate-300 sm:mx-1" aria-hidden>
+              <span className="mx-1 hidden text-slate-300 sm:inline" aria-hidden>
                 ·
               </span>
               <span
-                className="bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 bg-clip-text font-bold text-transparent"
+                className="hidden bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 bg-clip-text font-bold text-transparent sm:inline"
                 style={{ WebkitBackgroundClip: "text" }}
               >
                 Management
@@ -56,7 +57,7 @@ const Header = () => {
         </Link>
 
         <nav
-          className="flex w-full min-w-0 items-center justify-center gap-1 overflow-x-auto sm:gap-2 md:gap-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+          className="flex w-full min-w-0 items-center justify-start gap-1 overflow-x-auto sm:justify-center sm:gap-2 md:gap-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
           aria-label="Main navigation"
         >
           <Link to="/" className={navLinkClass} title="Home">
@@ -67,6 +68,10 @@ const Header = () => {
             <UserCircle className="h-5 w-5 shrink-0 text-indigo-600 sm:h-6 sm:w-6" />
             <span>Profile</span>
           </Link>
+          <NavLink to="/inventory-assistant" className={`${navLinkClass} aria-[current=page]:bg-slate-100`} title="Inventory assistant">
+            <MessageSquareText className="h-5 w-5 shrink-0 text-indigo-600 sm:h-6 sm:w-6" />
+            <span>Assistant</span>
+          </NavLink>
           <Link
             to="/stock-movement/dealer"
             className={navLinkClass}

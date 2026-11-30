@@ -45,6 +45,7 @@ import CreatePriceLevelPage from "../Pages/AdminPanel/CreatePriceLevelPage";
 import AlterPriceLevelsPage from "../Pages/AdminPanel/AlterPriceLevelsPage";
 import StockTransactionsReport from "../Pages/StockTransactionsReport";
 import StockMovementReportUser from "../Pages/StockMovementReportUser";
+import InventoryAssistant from "../Pages/InventoryAssistant";
 
 const router = createBrowserRouter([
   {
@@ -91,6 +92,10 @@ const router = createBrowserRouter([
       {
         path: "/stock-movement/dealer",
         element: <StockMovementReport />,
+      },
+      {
+        path: "/inventory-assistant",
+        element: <InventoryAssistant />,
       },
       {
         path: "/stock-movement/department",
