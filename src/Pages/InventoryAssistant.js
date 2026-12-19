@@ -6,10 +6,12 @@ import "./InventoryAssistant.css";
 
 const endpoint = "/api/v1/inventory/assistant/";
 const prompts = [
-  "Show closing stock by warehouse",
-  "Show today's stock movements",
-  "Show transfers this month",
-  "How do transfers affect stock?",
+  "Show closing stock for Product A as of last month",
+  "Which warehouse has the most Product A?",
+  "Do we have any products running out?",
+  "Show the value and user of stock out this week",
+  "Anything waiting for approval?",
+  "Show pending stock entries in Warehouse A",
 ];
 
 function inlineText(text) {
@@ -148,7 +150,7 @@ export default function InventoryAssistant() {
     const previousQuestion = previousTurn ? previousTurn.previousQuestion : queryContext.current;
     const history = previousTurn?.history ?? turns.slice(-3).flatMap((turn) => [
       { role: "user", content: turn.question.slice(0, 1200) },
-      ...(turn.response?.kind === "general"
+      ...(turn.response?.message
         ? [{ role: "assistant", content: turn.response.message.slice(0, 1200) }]
         : []),
     ]);
