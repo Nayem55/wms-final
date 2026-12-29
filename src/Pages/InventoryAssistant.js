@@ -6,12 +6,12 @@ import "./InventoryAssistant.css";
 
 const endpoint = "/api/v1/inventory/assistant/";
 const prompts = [
-  "Show closing stock for Product A as of last month",
-  "Which warehouse has the most Product A?",
+  "Show closing stock for Perfume 100ML — Azure as of last month",
+  "Which warehouse has the most Perfume 100ML — Azure?",
   "Do we have any products running out?",
-  "Show the value and user of stock out this week",
+  "Show the value and user of stock out this month",
   "Anything waiting for approval?",
-  "Show pending stock entries in Warehouse A",
+  "Show pending stock entries in Dhaka Central Warehouse",
 ];
 
 function inlineText(text) {
